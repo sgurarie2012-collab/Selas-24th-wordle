@@ -19,13 +19,29 @@ let backend=null;
 
 function show(id){["welcome","game","scores","host"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
 function route(){ $("route").innerHTML=BARS.map((b,i)=>`<div class="route-item"><span>${i+1}. ${b}</span><small>${i+1<=unlocked?"UNLOCKED":"LOCKED"}</small></div>`).join("");}
-function refreshTeams(){ $("teamSelect").innerHTML='<option value="">Choose your team…</option>'+teams.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("");}
+function refreshTeams(){}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function puzzle(){return puzzles[round-1]||DEFAULT_PUZZLES[round-1]}
 function progress(){return load("progress",{});}
 function saveProgress(p){save("progress",p)}
 function teamProgress(){return progress()[teamId]||{}}
-function begin(){teamId=$("teamSelect").value;if(!teamId){$("connectionNote").textContent="Choose a team first.";return;}round=1;while(round<unlocked && teamProgress()[round]?.done)round++;if(round>unlocked)round=unlocked;openRound(round);}
+function begin(){
+  const name=$("teamName").value.trim().replace(/\\s+/g," ");
+  if(!name){$("connectionNote").textContent="Enter a team name to get started.";return;}
+  if(name.length>24){$("connectionNote").textContent="Team names can be up to 24 characters.";return;}
+  let team=teams.find(t=>t.name.toLowerCase()===name.toLowerCase());
+  if(!team){
+    if(teams.length>=8){$("connectionNote").textContent="The game is set for up to 8 teams. Ask the host for help.";return;}
+    team={id:"t"+Date.now(),name};
+    teams.push(team);save("teams",teams);
+  }
+  teamId=team.id;
+  $("connectionNote").textContent="";
+  round=1;
+  while(round<unlocked && teamProgress()[round]?.done)round++;
+  if(round>unlocked)round=unlocked;
+  openRound(round);
+}
 function openRound(n){round=n;guess="";guesses=[];finished=false;keyStates={};const saved=teamProgress()[round];if(saved?.done){guesses=saved.guesses||[];finished=true;}$("activeTeam").textContent=teams.find(t=>t.id===teamId)?.name||"Team";$("roundLabel").textContent=`STOP ${round} OF 5`;$("barName").textContent=puzzle().bar;$("puzzleClue").textContent=puzzle().clue||"Solve the birthday puzzle.";show("game");render();}
 function render(){const answer=puzzle().answer.toUpperCase().replace(/[^A-Z]/g,"");const max=6;const rows=[];for(let r=0;r<max;r++){const val=guesses[r]|| (r===guesses.length?guess:"");let tiles="";for(let c=0;c<answer.length;c++){const ch=val[c]||"";let cls=ch?"filled":"";if(guesses[r]){const status=grade(guesses[r],answer)[c];cls=status;}tiles+=`<div class="tile ${cls}">${esc(ch)}</div>`;}rows.push(`<div class="tile-row" style="grid-template-columns:repeat(${answer.length},1fr)">${tiles}</div>`);} $("board").style.maxWidth=Math.min(340,answer.length*48+(answer.length-1)*5)+"px";$("board").innerHTML=rows.join("");renderKeyboard();$("nextBtn").classList.toggle("hidden",!finished||round>=5||round>=unlocked);$("gameMessage").textContent=finished?(guesses[guesses.length-1]===answer?"Nailed it!":"The answer was "+answer+"."):`${guesses.length} of 6 guesses used • ${Math.max(0,6-guesses.length)} penalties possible`;}
 function grade(g,a){let out=Array(a.length).fill("absent"),left={};for(let i=0;i<a.length;i++){if(g[i]===a[i])out[i]="correct";else left[a[i]]=(left[a[i]]||0)+1;}for(let i=0;i<a.length;i++){if(out[i]!=="correct"&&left[g[i]]>0){out[i]="present";left[g[i]]--;}}return out;}
@@ -44,5 +60,5 @@ $("addTeam").onclick=()=>{const name=$("newTeam").value.trim();if(!name)return;i
 $("saveUnlock").onclick=()=>{unlocked=Number($("unlockRound").value);save("unlocked",unlocked);route();alert("Stop "+unlocked+" is now unlocked.");};
 $("savePuzzles").onclick=()=>{const next=puzzles.map((p,i)=>({bar:BARS[i],clue:document.querySelector(`[data-clue="${i}"]`).value.trim(),answer:document.querySelector(`[data-answer="${i}"]`).value.toUpperCase().replace(/[^A-Z]/g,"")}));if(next.some(p=>p.answer.length<2)){alert("Each answer must have at least 2 letters.");return;}puzzles=next;save("puzzles",puzzles);alert("All five puzzles saved.");};
 $("resetGame").onclick=()=>{if(!confirm("Reset all teams' scores and progress on this device?"))return;["progress","scores","penalties"].forEach(k=>localStorage.removeItem("sela24_"+k));alert("Scores and progress reset on this device.");};
-function init(){route();refreshTeams();$("connectionNote").textContent="This version saves on this device. For shared live play across multiple phones, connect the Supabase project using the setup guide included with the files.";}
+function init(){route();refreshTeams();$("connectionNote").textContent="Each team uses one phone and enters its own team name. For shared live play across multiple phones, connect the Supabase project using the setup guide included with the files.";}
 init();

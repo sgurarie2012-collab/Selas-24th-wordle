@@ -10,7 +10,7 @@ A mobile-friendly, classic dark Wordle-style party game for five bar stops:
 
 ## What is included
 - Flexible answer lengths and custom clues
-- Team selector and leaderboard
+- Teams create their own names on the opening screen (one phone per team)\n- Leaderboard
 - Six guesses per puzzle
 - Green / yellow / gray letter feedback
 - Incorrect-guess penalties
@@ -18,7 +18,7 @@ A mobile-friendly, classic dark Wordle-style party game for five bar stops:
 - Host-controlled stop unlocks
 
 ## Important: local vs. shared play
-The included starter app currently stores teams, scores, puzzles, and progress in the browser's local storage. That means it is useful for testing on one device, but **scores and progress do not automatically sync between different phones yet**.
+The included starter app currently stores team names, scores, puzzles, and progress in the browser's local storage. Each team should use one phone and enter its team name on that phone. That means it is useful for testing on one device, but **scores and progress do not automatically sync between different phones yet**.
 
 The `supabase/schema.sql` file is an optional database foundation for shared play. The app is not yet wired to Supabase. Do not announce a shared-play QR code until the database integration has been completed and tested.
 
