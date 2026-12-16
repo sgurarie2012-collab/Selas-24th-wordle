@@ -18,7 +18,7 @@ let backendReady=false, syncBusy=false;
 async function db(path, options={}) {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     ...options,
-    headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`,"Content-Type":"application/json",...(options.headers||{})}
+    headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json",...(options.headers||{})}
   });
   const body = await response.text();
   if(!response.ok) throw new Error(body || `Supabase error ${response.status}`);
